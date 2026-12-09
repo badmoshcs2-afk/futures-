@@ -1,0 +1,39 @@
+name: 24x7 BTC Futures Paper Bot
+
+on:
+  schedule:
+    - cron: "0 */5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-futures-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install numpy pandas requests
+
+      - name: Run BTC Futures Paper Bot
+        env:
+          BOT_MAX_RUNTIME_SECONDS: "17400"
+        run: python futures_bot/btc_futures_paper_bot.py
+
+      - name: Save database and report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add futures_bot/btc_futures_history.db futures_bot/btc_futures_report.txt || true
+          git diff --cached --quiet || git commit -m "Update BTC futures paper bot report"
+          git push
