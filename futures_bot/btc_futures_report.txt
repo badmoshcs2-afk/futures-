@@ -1,0 +1,24 @@
+============================================================================================================
+BTC FUTURES FULL SMC + ATR + VWAP + BE/TRAIL + CIRCUIT BREAKER REPORT (10 CONTRACTS) | 2026-12-10 00:39:02 IST
+============================================================================================================
+Market 5m/15m : Price=$50,050.00 | VWAP=$50,608.58 | ATR14=$229.6 | HTF(15m)=BEARISH | OI=630
+Session / Scan: US_OVERLAP_IST | WAIT_SETUP [L:2/S:3] | CB=ACTIVE
+------------------------------------------------------------------------------------------------------------
+PNL & TRADE SUMMARY
+------------------------------------------------------------------------------------------------------------
+Total Trades  : 5 (Closed: 5 | Open: 0)
+Win Trades    : 2 | Win PnL : +$10,440.00
+Loss Trades   : 3 | Loss PnL: -$3,955.00
+Win Rate      : 40.00%
+Net PnL       : $+6,485.00
+
+--- OPEN TRADES (WITH SL & TP) ---
+No open trades.
+
+--- EVERY TRADE LOG (SL, TP & PNL FOR EVERY TRADE) ---
+ id status  side   setup_tag  rr_ratio  entry_price  init_sl  final_sl       tp  exit_price      exit_reason  pnl_usd
+  5 CLOSED SHORT SMC_SHORT_A       3.0      50244.0 50495.23  49854.48 49490.31     50052.0 TRAIL_STOP_SHORT   1920.0
+  4 CLOSED  LONG  SMC_LONG_A       3.0      50531.5 50278.85  50533.50 51289.44     50244.0     BE_STOP_LONG  -2875.0
+  3 CLOSED  LONG  SMC_LONG_A       3.0      50528.5 50275.87  50530.50 51286.40     50423.5     BE_STOP_LONG  -1050.0
+  2 CLOSED  LONG  SMC_LONG_A       3.0      50527.5 50274.87  50529.50 51285.38     50524.5     BE_STOP_LONG    -30.0
+  1 CLOSED  LONG  SMC_LONG_A       3.0      49487.5 49240.07  50143.56 50229.78     50339.5      TP_HIT_LONG   8520.0
