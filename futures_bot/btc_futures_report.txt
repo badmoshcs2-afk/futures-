@@ -1,25 +1,33 @@
-============================================================================================================
-BTC FUTURES FULL SMC + ATR + VWAP + BE/TRAIL + CIRCUIT BREAKER REPORT (10 CONTRACTS) | 2026-12-10 15:58:43 IST
-============================================================================================================
-Market 5m/15m : Price=$47,822.50 | VWAP=$48,101.86 | ATR14=$134.2 | HTF(15m)=MILD_BEAR | OI=727
-Session / Scan: EU_SESSION_IST | SMC_SHORT_A+ [BEAR_OB,BEAR_FVG,OTE_PREM,BEAR_REJ,BELOW_VWAP,HTF_BEAR] | CB=PAUSED (DAILY_LOSS_LIMIT($-605.00))
-------------------------------------------------------------------------------------------------------------
+==================================================================================================================
+BTC FUTURES SELF-LEARNING SMC + MISTAKE GUARDRAIL + TOP-5 LEADERBOARD (10 CONTRACTS) | 2026-12-11 00:32:57 IST
+==================================================================================================================
+Market 5m/15m : Price=$47,366.50 | VWAP=$47,543.55 | ATR14=$144.0 | HTF(15m)=MILD_BEAR | OI=792
+Session / Scan: US_OVERLAP_IST | L:2/S:5|hits:2 | CB=ACTIVE
+------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
-------------------------------------------------------------------------------------------------------------
-Total Trades  : 6 (Closed: 6 | Open: 0)
-Win Trades    : 2 | Win PnL : +$10,440.00
-Loss Trades   : 4 | Loss PnL: -$6,480.00
-Win Rate      : 33.33%
-Net PnL       : $+3,960.00
+------------------------------------------------------------------------------------------------------------------
+Total Trades  : 2 (Closed: 1 | Open: 1)
+Win Trades    : 0 | Win PnL : +$0.00
+Loss Trades   : 1 | Loss PnL: -$1,000.00
+Win Rate      : 0.00%
+Net PnL       : $-1,000.00
+
+--- TOP 5 STRATEGIES (RANKED BY WIN RATE & PROFITABILITY SCORE) ---
+             strategy  trades  wins  losses  win_rate  net_pnl  score
+   SMC_SWEEP_REVERSAL       0     0       0       0.0      0.0    0.0
+  BREAKOUT_FLOW_TREND       0     0       0       0.0      0.0    0.0
+ VWAP_REJECTION_SCALP       0     0       0       0.0      0.0    0.0
+ HIGH_CONFLUENCE_CORE       0     0       0       0.0      0.0    0.0
+MOMENTUM_CONTINUATION       0     0       0       0.0      0.0    0.0
+
+--- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
+No active mistake quarantines right now.
 
 --- OPEN TRADES (WITH SL & TP) ---
-No open trades.
+ id        strategy_name  side  rr_ratio  entry_price  active_sl  target_tp  be_moved                                             confluences
+  2 HIGH_CONFLUENCE_CORE SHORT       3.7      47462.0   47699.32   46583.92         0 BEAR_OB,BEAR_FVG,OTE_PREM,BEAR_FLOW,BELOW_VWAP,HTF_BEAR
 
---- EVERY TRADE LOG (SL, TP & PNL FOR EVERY TRADE) ---
- id status  side    setup_tag  rr_ratio  entry_price  init_sl  final_sl       tp  exit_price      exit_reason  pnl_usd
-  6 CLOSED SHORT SMC_SHORT_A+       3.5      48609.0 48852.06  48852.06 47758.31     48861.5     SL_HIT_SHORT  -2525.0
-  5 CLOSED SHORT  SMC_SHORT_A       3.0      50244.0 50495.23  49854.48 49490.31     50052.0 TRAIL_STOP_SHORT   1920.0
-  4 CLOSED  LONG   SMC_LONG_A       3.0      50531.5 50278.85  50533.50 51289.44     50244.0     BE_STOP_LONG  -2875.0
-  3 CLOSED  LONG   SMC_LONG_A       3.0      50528.5 50275.87  50530.50 51286.40     50423.5     BE_STOP_LONG  -1050.0
-  2 CLOSED  LONG   SMC_LONG_A       3.0      50527.5 50274.87  50529.50 51285.38     50524.5     BE_STOP_LONG    -30.0
-  1 CLOSED  LONG   SMC_LONG_A       3.0      49487.5 49240.07  50143.56 50229.78     50339.5      TP_HIT_LONG   8520.0
+--- EVERY TRADE LOG (SL, TP, PNL & MISTAKE LESSON FOR EVERY TRADE) ---
+ id status        strategy_name  side  rr_ratio  entry_price  init_sl  final_sl       tp  exit_price  exit_reason  pnl_usd                                                mistake_note
+  2   OPEN HIGH_CONFLUENCE_CORE SHORT       3.7      47462.0 47699.32  47699.32 46583.92         NaN          NaN      NaN                                                         NaN
+  1 CLOSED     SMC_POI_PULLBACK  LONG       3.3      48215.0 47973.93  48217.00 49010.51     48115.0 BE_STOP_LONG  -1000.0 BE_STOP_LONG in US_OVERLAP_IST (MILD_BULL) -> PnL $-1000.00
