@@ -1,16 +1,14 @@
-import json
 import os
 import sqlite3
 import time
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
-import numpy as np
 import pandas as pd
 import requests
 
 BASE_URL = "https://api.india.delta.exchange"
-HEADERS = {"Accept": "application/json", "User-Agent": "btc-smc-autonomous-bot/7.0"}
+HEADERS = {"Accept": "application/json", "User-Agent": "btc-smc-autonomous-bot/8.0"}
 IST = ZoneInfo("Asia/Kolkata")
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -31,12 +29,23 @@ BREAKEVEN_TRIGGER_R = 1.0
 TRAIL_TRIGGER_R = 1.8
 TRAIL_OFFSET_R = 0.8
 
-# Self-Learning & Mistake Guardrail Controls
-MISTAKE_LOSS_THRESHOLD = 2          # Losses in same (strategy, side, session) before quarantine
-MISTAKE_COOLDOWN_HOURS = 12.0       # How long a mistake pattern stays quarantined
-EXPLORE_EVERY_N_CYCLES = 4          # Periodically test non-top strategies so market shifts aren't missed
+# Self-Learning, Filtering & Adaptation Controls
+MISTAKE_LOSS_THRESHOLD = 2
+MISTAKE_COOLDOWN_HOURS = 12.0
+EXPLORE_EVERY_N_CYCLES = 4
+MIN_CONFLUENCES_FILTER = 3
 
 MAX_RUNTIME_SECONDS = int(os.environ.get("BOT_MAX_RUNTIME_SECONDS", "0"))
+
+ALL_STRATEGIES = [
+    "SMC_SWEEP_REVERSAL",
+    "SMC_POI_PULLBACK",
+    "BREAKOUT_FLOW_TREND",
+    "VWAP_REJECTION_SCALP",
+    "HIGH_CONFLUENCE_CORE",
+    "MOMENTUM_CONTINUATION",
+    "SELF_EVOLVED_META",
+]
 
 
 def _ensure_column(conn: sqlite3.Connection, table: str, col: str, col_type: str):
@@ -53,7 +62,7 @@ def init_db(db_path: str = DB_PATH):
             CREATE TABLE IF NOT EXISTS futures_trades (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 symbol TEXT NOT NULL,
-                strategy_name TEXT NOT NULL DEFAULT 'SMC_SWEEP_REV',
+                strategy_name TEXT NOT NULL DEFAULT 'SMC_SWEEP_REVERSAL',
                 side TEXT NOT NULL,
                 setup_tag TEXT NOT NULL,
                 confluences TEXT NOT NULL,
@@ -86,13 +95,14 @@ def init_db(db_path: str = DB_PATH):
             )
             """
         )
-        _ensure_column(conn, "futures_trades", "strategy_name", "TEXT NOT NULL DEFAULT 'SMC_SWEEP_REV'")
+        _ensure_column(conn, "futures_trades", "strategy_name", "TEXT NOT NULL DEFAULT 'SMC_SWEEP_REVERSAL'")
         _ensure_column(conn, "futures_trades", "mistake_note", "TEXT")
 
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS mistake_patterns (
                 pattern_key TEXT PRIMARY KEY,
+                scope TEXT NOT NULL,
                 strategy_name TEXT NOT NULL,
                 side TEXT NOT NULL,
                 session_tag TEXT NOT NULL,
@@ -129,8 +139,7 @@ def fetch_candles_df(symbol: str, resolution: str, lookback_hours: int) -> pd.Da
         timeout=15,
     )
     resp.raise_for_status()
-    payload = resp.json()
-    candles = payload.get("result") or []
+    candles = resp.json().get("result") or []
     if not candles:
         return pd.DataFrame()
 
@@ -209,7 +218,6 @@ def compute_htf_bias(htf_df: pd.DataFrame) -> str:
 def detect_candle_rejection(last: pd.Series, prev: pd.Series) -> dict:
     o1, h1, l1, c1 = float(prev["open"]), float(prev["high"]), float(prev["low"]), float(prev["close"])
     o2, h2, l2, c2 = float(last["open"]), float(last["high"]), float(last["low"]), float(last["close"])
-
     rng2 = max(h2 - l2, 1e-6)
     body2 = abs(c2 - o2)
     upper_wick2 = h2 - max(o2, c2)
@@ -225,14 +233,9 @@ def detect_candle_rejection(last: pd.Series, prev: pd.Series) -> dict:
         and (upper_wick2 / rng2 >= 0.55)
         and (c2 <= o2 or (c2 - l2) <= rng2 * 0.35)
     )
-
     bull_engulf = (c1 < o1) and (c2 > o2) and (c2 >= o1) and (o2 <= c1)
     bear_engulf = (c1 > o1) and (c2 < o2) and (c2 <= o1) and (o2 >= c1)
-
-    return {
-        "bull_rej": bull_pin or bull_engulf,
-        "bear_rej": bear_pin or bear_engulf,
-    }
+    return {"bull_rej": bull_pin or bull_engulf, "bear_rej": bear_pin or bear_engulf}
 
 
 def detect_order_flow_pressure(row: pd.Series, avg_vol: float) -> dict:
@@ -274,20 +277,12 @@ def check_circuit_breaker(conn: sqlite3.Connection, trade_date_ist: str) -> tupl
 
 
 def compute_strategy_leaderboard(conn: sqlite3.Connection) -> list[dict]:
-    strategies = [
-        "SMC_SWEEP_REVERSAL",
-        "SMC_POI_PULLBACK",
-        "BREAKOUT_FLOW_TREND",
-        "VWAP_REJECTION_SCALP",
-        "HIGH_CONFLUENCE_CORE",
-        "MOMENTUM_CONTINUATION",
-    ]
     closed_df = pd.read_sql_query(
         "SELECT strategy_name, total_pnl_usd, win FROM futures_trades WHERE status = 'CLOSED'",
         conn,
     )
     board = []
-    for name in strategies:
+    for name in ALL_STRATEGIES:
         sub = closed_df[closed_df["strategy_name"] == name] if not closed_df.empty else pd.DataFrame()
         n = int(len(sub))
         wins = int((sub["total_pnl_usd"] > 0).sum()) if n > 0 else 0
@@ -295,14 +290,13 @@ def compute_strategy_leaderboard(conn: sqlite3.Connection) -> list[dict]:
         net_pnl = float(sub["total_pnl_usd"].sum()) if n > 0 else 0.0
         win_rate = (wins / n * 100.0) if n > 0 else 0.0
 
-        # Sample-size-aware composite score: rewards positive net PnL and win rate,
-        # while giving new strategies a slight exploratory baseline until they have >= 3 trades.
         if n == 0:
-            score = 0.0
+            score = 10.0 if name != "SELF_EVOLVED_META" else -50.0
         else:
             confidence = min(1.0, n / 3.0)
-            wr_bonus = (win_rate - 40.0) * 5.0
-            score = (net_pnl * confidence) + (wr_bonus * confidence)
+            wr_bonus = (win_rate - 45.0) * 12.0
+            loss_penalty = losses * 350.0
+            score = (net_pnl * confidence) + (wr_bonus * confidence) - loss_penalty
 
         board.append(
             {
@@ -320,21 +314,72 @@ def compute_strategy_leaderboard(conn: sqlite3.Connection) -> list[dict]:
     return board
 
 
+def get_evolved_blueprint(conn: sqlite3.Connection) -> dict:
+    closed_df = pd.read_sql_query(
+        "SELECT strategy_name, side, session_tag, htf_bias, rr_ratio, total_pnl_usd, win, confluences FROM futures_trades WHERE status = 'CLOSED'",
+        conn,
+    )
+    if closed_df.empty:
+        return {
+            "active": False,
+            "summary": "Collecting initial trades before synthesizing evolved rule.",
+            "best_side": None,
+            "best_session": None,
+            "preferred_rr": 2.4,
+            "min_conf": 4,
+        }
+
+    win_df = closed_df[closed_df["total_pnl_usd"] > 0]
+    if win_df.empty:
+        return {
+            "active": True,
+            "summary": "No winning trades yet -> strict filter (min 4 confluences, conservative 2.0R target).",
+            "best_side": None,
+            "best_session": None,
+            "preferred_rr": 2.0,
+            "min_conf": 4,
+        }
+
+    best_side = str(win_df["side"].value_counts().index[0])
+    best_session = str(win_df["session_tag"].value_counts().index[0])
+    avg_win_rr = float(win_df["rr_ratio"].mean()) if "rr_ratio" in win_df.columns else 2.5
+    preferred_rr = round(max(1.8, min(3.5, avg_win_rr * 0.92)), 1)
+
+    return {
+        "active": True,
+        "summary": f"Favors {best_side} in {best_session} | min 4 confluences | adapted R:R {preferred_rr}",
+        "best_side": best_side,
+        "best_session": best_session,
+        "preferred_rr": preferred_rr,
+        "min_conf": 4,
+    }
+
+
+def _pattern_keys(strategy_name: str, side: str, session_tag: str, htf_bias: str) -> list[tuple[str, str]]:
+    return [
+        (f"EXACT|{strategy_name}|{side}|{session_tag}", "EXACT_SETUP_SESSION"),
+        (f"SIDE_SESSION|{side}|{session_tag}", "SIDE_SESSION"),
+        (f"STRAT_SIDE|{strategy_name}|{side}", "STRATEGY_SIDE"),
+        (f"STRAT_HTF|{strategy_name}|{htf_bias}", "STRATEGY_HTF"),
+    ]
+
+
 def is_pattern_quarantined(
     conn: sqlite3.Connection,
     strategy_name: str,
     side: str,
     session_tag: str,
+    htf_bias: str,
     now_ts: float,
 ) -> tuple[bool, str]:
-    key = f"{strategy_name}|{side}|{session_tag}"
-    row = conn.execute(
-        "SELECT blocked_until_ts, loss_count, lesson FROM mistake_patterns WHERE pattern_key = ?",
-        (key,),
-    ).fetchone()
-    if row and float(row[0] or 0.0) > now_ts:
-        rem_min = int((float(row[0]) - now_ts) / 60.0)
-        return True, f"SKIP_MISTAKE({key}, {rem_min}m left: {row[2]})"
+    for key, scope in _pattern_keys(strategy_name, side, session_tag, htf_bias):
+        row = conn.execute(
+            "SELECT blocked_until_ts, loss_count, lesson FROM mistake_patterns WHERE pattern_key = ?",
+            (key,),
+        ).fetchone()
+        if row and float(row[0] or 0.0) > now_ts:
+            rem_min = max(1, int((float(row[0]) - now_ts) / 60.0))
+            return True, f"BLOCKED[{scope}]: {row[2]} ({rem_min}m left)"
     return False, "OK"
 
 
@@ -353,48 +398,73 @@ def record_mistake_on_close(
     side = str(trade.get("side") or "UNKNOWN")
     session_tag = str(trade.get("session_tag") or "UNKNOWN")
     htf_bias = str(trade.get("htf_bias") or "UNKNOWN")
-    key = f"{strat}|{side}|{session_tag}"
-    lesson = f"{exit_reason} in {session_tag} ({htf_bias}) -> PnL ${total_pnl:+.2f}"
+    primary_lesson = f"{exit_reason} ({strat} {side} @ {session_tag}, {htf_bias}) -> ${total_pnl:+.2f}"
 
-    existing = conn.execute(
-        "SELECT loss_count, net_pnl_usd, blocked_until_ts FROM mistake_patterns WHERE pattern_key = ?",
-        (key,),
+    for key, scope in _pattern_keys(strat, side, session_tag, htf_bias):
+        # Broader scopes require 3 losses so a single bad session/side doesn't over-block everything
+        thresh = MISTAKE_LOSS_THRESHOLD if scope in ("EXACT_SETUP_SESSION", "STRATEGY_SIDE") else (MISTAKE_LOSS_THRESHOLD + 1)
+        cooldown_hrs = MISTAKE_COOLDOWN_HOURS if scope == "EXACT_SETUP_SESSION" else (MISTAKE_COOLDOWN_HOURS * 0.75)
+
+        existing = conn.execute(
+            "SELECT loss_count, net_pnl_usd, blocked_until_ts FROM mistake_patterns WHERE pattern_key = ?",
+            (key,),
+        ).fetchone()
+
+        if existing:
+            losses = int(existing[0] or 0) + 1
+            net_p = float(existing[1] or 0.0) + float(total_pnl)
+            prev_block = float(existing[2] or 0.0)
+            blocked_until = max(prev_block, now_ts + cooldown_hrs * 3600.0) if losses >= thresh else prev_block
+            conn.execute(
+                """
+                UPDATE mistake_patterns
+                SET htf_bias = ?, loss_count = ?, net_pnl_usd = ?, last_loss_ts = ?, blocked_until_ts = ?, lesson = ?
+                WHERE pattern_key = ?
+                """,
+                (htf_bias, losses, round(net_p, 2), now_ts, blocked_until, primary_lesson, key),
+            )
+        else:
+            losses = 1
+            blocked_until = now_ts + cooldown_hrs * 3600.0 if losses >= thresh else 0.0
+            conn.execute(
+                """
+                INSERT INTO mistake_patterns (
+                    pattern_key, scope, strategy_name, side, session_tag, htf_bias,
+                    loss_count, net_pnl_usd, last_loss_ts, blocked_until_ts, lesson
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (key, scope, strat, side, session_tag, htf_bias, losses, round(float(total_pnl), 2), now_ts, blocked_until, primary_lesson),
+            )
+
+    return primary_lesson
+
+
+def _adaptive_rr(conn: sqlite3.Connection, strategy_name: str, base_rr: float, session_tag: str) -> float:
+    row = conn.execute(
+        "SELECT COUNT(*), COALESCE(SUM(CASE WHEN total_pnl_usd > 0 THEN 1 ELSE 0 END), 0), COALESCE(SUM(total_pnl_usd), 0.0) FROM futures_trades WHERE status = 'CLOSED' AND strategy_name = ?",
+        (strategy_name,),
     ).fetchone()
+    n = int(row[0] or 0) if row else 0
+    wins = int(row[1] or 0) if row else 0
+    net_p = float(row[2] or 0.0) if row else 0.0
 
-    if existing:
-        losses = int(existing[0] or 0) + 1
-        net_p = float(existing[1] or 0.0) + float(total_pnl)
-        prev_block = float(existing[2] or 0.0)
-        blocked_until = (
-            max(prev_block, now_ts + MISTAKE_COOLDOWN_HOURS * 3600.0)
-            if losses >= MISTAKE_LOSS_THRESHOLD
-            else prev_block
-        )
-        conn.execute(
-            """
-            UPDATE mistake_patterns
-            SET htf_bias = ?, loss_count = ?, net_pnl_usd = ?, last_loss_ts = ?, blocked_until_ts = ?, lesson = ?
-            WHERE pattern_key = ?
-            """,
-            (htf_bias, losses, round(net_p, 2), now_ts, blocked_until, lesson, key),
-        )
-    else:
-        losses = 1
-        blocked_until = now_ts + MISTAKE_COOLDOWN_HOURS * 3600.0 if losses >= MISTAKE_LOSS_THRESHOLD else 0.0
-        conn.execute(
-            """
-            INSERT INTO mistake_patterns (
-                pattern_key, strategy_name, side, session_tag, htf_bias,
-                loss_count, net_pnl_usd, last_loss_ts, blocked_until_ts, lesson
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (key, strat, side, session_tag, htf_bias, losses, round(float(total_pnl), 2), now_ts, blocked_until, lesson),
-        )
-
-    return lesson
+    rr = base_rr + (0.4 if session_tag == "US_OVERLAP_IST" else 0.0)
+    if n >= 2:
+        wr = wins / n
+        if net_p < 0 or wr < 0.35:
+            rr = max(1.6, round(rr - 0.6, 1))
+        elif wr >= 0.60 and net_p > 0:
+            rr = min(4.0, round(rr + 0.3, 1))
+    return min(4.0, round(rr, 1))
 
 
-def build_candidate_setups(ltf_df: pd.DataFrame, htf_bias: str, session_tag: str, oi_val: float) -> list[dict]:
+def build_candidate_setups(
+    conn: sqlite3.Connection,
+    ltf_df: pd.DataFrame,
+    htf_bias: str,
+    session_tag: str,
+    oi_val: float,
+) -> dict:
     cur_price = float(ltf_df["close"].iloc[-1])
     last = ltf_df.iloc[-1]
     prev = ltf_df.iloc[-2]
@@ -403,6 +473,7 @@ def build_candidate_setups(ltf_df: pd.DataFrame, htf_bias: str, session_tag: str
     vwap_val = compute_vwap(ltf_df)
     flow = detect_order_flow_pressure(last, avg_vol)
     rej = detect_candle_rejection(last, prev)
+    evolved = get_evolved_blueprint(conn)
 
     lookback = ltf_df.iloc[-19:-1]
     swing_high = float(lookback["high"].max())
@@ -502,18 +573,27 @@ def build_candidate_setups(ltf_df: pd.DataFrame, htf_bias: str, session_tag: str
     if htf_bias in ("BEARISH", "MILD_BEAR"):
         short_tags.append("HTF_BEAR")
 
-    session_rr_boost = 0.5 if session_tag == "US_OVERLAP_IST" else 0.0
     fib_str = f"0.5={fib_050:.1f}|0.618={fib_0618:.1f}|0.786={fib_0786:.1f}"
 
-    def make_setup(strategy_name: str, side: str, tags: list[str], rr_base: float, sl_mult: float) -> dict:
+    def make_setup(strategy_name: str, side: str, tags: list[str], base_rr: float, sl_mult: float) -> dict | None:
+        # False-signal filter: require at least MIN_CONFLUENCES_FILTER aligned signals
+        if len(tags) < MIN_CONFLUENCES_FILTER:
+            return None
+        # Trend-alignment filter: avoid strong counter-HTF entries
+        if side == "LONG" and htf_bias == "BEARISH":
+            return None
+        if side == "SHORT" and htf_bias == "BULLISH":
+            return None
+
         if side == "LONG":
             anchor = min(float(last["low"]), float(prev["low"]), swing_low)
-            struct_sl = max(0.0, (cur_price - anchor) + max(15.0, cur_price * 0.0005))
+            struct_sl = max(0.0, (cur_price - anchor) + max(18.0, cur_price * 0.0006))
         else:
             anchor = max(float(last["high"]), float(prev["high"]), swing_high)
-            struct_sl = max(0.0, (anchor - cur_price) + max(15.0, cur_price * 0.0005))
-        sl_dist = max(45.0, min(max(struct_sl, atr_val * sl_mult), cur_price * 0.005))
-        rr = min(4.0, round(rr_base + session_rr_boost, 1))
+            struct_sl = max(0.0, (anchor - cur_price) + max(18.0, cur_price * 0.0006))
+
+        sl_dist = max(50.0, min(max(struct_sl, atr_val * sl_mult), cur_price * 0.005))
+        rr = _adaptive_rr(conn, strategy_name, base_rr, session_tag)
         return {
             "strategy_name": strategy_name,
             "side": side,
@@ -528,61 +608,74 @@ def build_candidate_setups(ltf_df: pd.DataFrame, htf_bias: str, session_tag: str
             "sl_dist": sl_dist,
             "fib_zone": fib_str,
             "price": cur_price,
-            "long_count": len(long_tags),
-            "short_count": len(short_tags),
+            "conf_count": len(tags),
         }
 
-    candidates: list[dict] = []
+    raw_cands: list[dict | None] = []
 
-    # 1. Sweep + Reversal (Liquidity sweep + BOS/CHoCH or candle rejection)
-    if bull_sweep and (bull_bos or bull_choch or rej["bull_rej"]) and htf_bias != "BEARISH":
-        candidates.append(make_setup("SMC_SWEEP_REVERSAL", "LONG", long_tags, 3.0, 1.35))
-    if bear_sweep and (bear_bos or bear_choch or rej["bear_rej"]) and htf_bias != "BULLISH":
-        candidates.append(make_setup("SMC_SWEEP_REVERSAL", "SHORT", short_tags, 3.0, 1.35))
+    if bull_sweep and (bull_bos or bull_choch or rej["bull_rej"]):
+        raw_cands.append(make_setup("SMC_SWEEP_REVERSAL", "LONG", long_tags, 2.6, 1.4))
+    if bear_sweep and (bear_bos or bear_choch or rej["bear_rej"]):
+        raw_cands.append(make_setup("SMC_SWEEP_REVERSAL", "SHORT", short_tags, 2.6, 1.4))
 
-    # 2. POI Pullback (Order Block or FVG + OTE zone)
-    if (bull_ob or bull_fvg) and (in_ote_bull or cur_price <= fib_050) and htf_bias in ("BULLISH", "MILD_BULL", "NEUTRAL"):
-        candidates.append(make_setup("SMC_POI_PULLBACK", "LONG", long_tags, 2.8, 1.4))
-    if (bear_ob or bear_fvg) and (in_ote_bear or cur_price >= fib_050) and htf_bias in ("BEARISH", "MILD_BEAR", "NEUTRAL"):
-        candidates.append(make_setup("SMC_POI_PULLBACK", "SHORT", short_tags, 2.8, 1.4))
+    if (bull_ob or bull_fvg) and (in_ote_bull or cur_price <= fib_050):
+        raw_cands.append(make_setup("SMC_POI_PULLBACK", "LONG", long_tags, 2.5, 1.45))
+    if (bear_ob or bear_fvg) and (in_ote_bear or cur_price >= fib_050):
+        raw_cands.append(make_setup("SMC_POI_PULLBACK", "SHORT", short_tags, 2.5, 1.45))
 
-    # 3. Breakout + Order Flow Trend
-    if (bull_bos or bull_choch) and flow["bull_flow"] and cur_price >= vwap_val and htf_bias != "BEARISH":
-        candidates.append(make_setup("BREAKOUT_FLOW_TREND", "LONG", long_tags, 2.6, 1.45))
-    if (bear_bos or bear_choch) and flow["bear_flow"] and cur_price <= vwap_val and htf_bias != "BULLISH":
-        candidates.append(make_setup("BREAKOUT_FLOW_TREND", "SHORT", short_tags, 2.6, 1.45))
+    if (bull_bos or bull_choch) and flow["bull_flow"] and cur_price >= vwap_val:
+        raw_cands.append(make_setup("BREAKOUT_FLOW_TREND", "LONG", long_tags, 2.4, 1.45))
+    if (bear_bos or bear_choch) and flow["bear_flow"] and cur_price <= vwap_val:
+        raw_cands.append(make_setup("BREAKOUT_FLOW_TREND", "SHORT", short_tags, 2.4, 1.45))
 
-    # 4. VWAP Rejection Scalp
-    if rej["bull_rej"] and cur_price >= vwap_val * 0.999 and htf_bias != "BEARISH":
-        candidates.append(make_setup("VWAP_REJECTION_SCALP", "LONG", long_tags, 2.2, 1.25))
-    if rej["bear_rej"] and cur_price <= vwap_val * 1.001 and htf_bias != "BULLISH":
-        candidates.append(make_setup("VWAP_REJECTION_SCALP", "SHORT", short_tags, 2.2, 1.25))
+    if rej["bull_rej"] and cur_price >= vwap_val * 0.999:
+        raw_cands.append(make_setup("VWAP_REJECTION_SCALP", "LONG", long_tags, 2.0, 1.3))
+    if rej["bear_rej"] and cur_price <= vwap_val * 1.001:
+        raw_cands.append(make_setup("VWAP_REJECTION_SCALP", "SHORT", short_tags, 2.0, 1.3))
 
-    # 5. High-Confluence Core (4+ aligned confluences)
-    if len(long_tags) >= 4 and len(long_tags) > len(short_tags) and htf_bias != "BEARISH":
-        candidates.append(make_setup("HIGH_CONFLUENCE_CORE", "LONG", long_tags, 3.2, 1.4))
-    if len(short_tags) >= 4 and len(short_tags) > len(long_tags) and htf_bias != "BULLISH":
-        candidates.append(make_setup("HIGH_CONFLUENCE_CORE", "SHORT", short_tags, 3.2, 1.4))
+    if len(long_tags) >= 4 and len(long_tags) > len(short_tags):
+        raw_cands.append(make_setup("HIGH_CONFLUENCE_CORE", "LONG", long_tags, 2.8, 1.45))
+    if len(short_tags) >= 4 and len(short_tags) > len(long_tags):
+        raw_cands.append(make_setup("HIGH_CONFLUENCE_CORE", "SHORT", short_tags, 2.8, 1.45))
 
-    # 6. Momentum Continuation (HTF aligned + VWAP + flow)
     if htf_bias in ("BULLISH", "MILD_BULL") and cur_price >= vwap_val and flow["bull_flow"]:
-        candidates.append(make_setup("MOMENTUM_CONTINUATION", "LONG", long_tags, 2.5, 1.35))
+        raw_cands.append(make_setup("MOMENTUM_CONTINUATION", "LONG", long_tags, 2.3, 1.4))
     if htf_bias in ("BEARISH", "MILD_BEAR") and cur_price <= vwap_val and flow["bear_flow"]:
-        candidates.append(make_setup("MOMENTUM_CONTINUATION", "SHORT", short_tags, 2.5, 1.35))
+        raw_cands.append(make_setup("MOMENTUM_CONTINUATION", "SHORT", short_tags, 2.3, 1.4))
+
+    # Self-evolved meta strategy: activates when high confluence + evolved side/session align
+    if evolved["active"]:
+        if len(long_tags) >= evolved["min_conf"] and (
+            evolved["best_side"] in (None, "LONG") and evolved["best_session"] in (None, session_tag)
+        ):
+            meta_l = make_setup("SELF_EVOLVED_META", "LONG", long_tags, evolved["preferred_rr"], 1.45)
+            if meta_l:
+                meta_l["rr"] = evolved["preferred_rr"]
+                raw_cands.append(meta_l)
+        if len(short_tags) >= evolved["min_conf"] and (
+            evolved["best_side"] in (None, "SHORT") and evolved["best_session"] in (None, session_tag)
+        ):
+            meta_s = make_setup("SELF_EVOLVED_META", "SHORT", short_tags, evolved["preferred_rr"], 1.45)
+            if meta_s:
+                meta_s["rr"] = evolved["preferred_rr"]
+                raw_cands.append(meta_s)
+
+    candidates = [c for c in raw_cands if c is not None]
 
     return {
         "candidates": candidates,
+        "evolved": evolved,
         "summary": {
             "side": None,
             "strategy_name": "SCAN_HOLD",
             "setup_tag": "SCAN_HOLD",
-            "confluences": f"L:{len(long_tags)}/S:{len(short_tags)}|hits:{len(candidates)}",
+            "confluences": f"L:{len(long_tags)}/S:{len(short_tags)}|valid:{len(candidates)}",
             "htf_bias": htf_bias,
             "session_tag": session_tag,
             "oi_val": oi_val,
             "vwap_val": vwap_val,
             "atr_val": atr_val,
-            "rr": 2.5,
+            "rr": 2.4,
             "sl_dist": max(50.0, atr_val * 1.4),
             "fib_zone": fib_str,
             "price": cur_price,
@@ -590,7 +683,7 @@ def build_candidate_setups(ltf_df: pd.DataFrame, htf_bias: str, session_tag: str
     }
 
 
-def fetch_snapshot(now_ist: datetime, symbol: str = "BTCUSD") -> dict | None:
+def fetch_snapshot(conn: sqlite3.Connection, now_ist: datetime, symbol: str = "BTCUSD") -> dict | None:
     ltf_df = fetch_candles_df(symbol, LTF_RESOLUTION, 6)
     htf_df = fetch_candles_df(symbol, HTF_RESOLUTION, 12)
     if len(ltf_df) < 22:
@@ -599,7 +692,7 @@ def fetch_snapshot(now_ist: datetime, symbol: str = "BTCUSD") -> dict | None:
     htf_bias = compute_htf_bias(htf_df)
     session_tag = get_ist_session(now_ist)
     oi_val = fetch_futures_oi(symbol)
-    pack = build_candidate_setups(ltf_df, htf_bias, session_tag, oi_val)
+    pack = build_candidate_setups(conn, ltf_df, htf_bias, session_tag, oi_val)
     pack["summary"]["symbol"] = symbol
     for c in pack["candidates"]:
         c["symbol"] = symbol
@@ -626,314 +719,4 @@ def evaluate_cycle(conn: sqlite3.Connection, pack: dict | None, now_ist: datetim
         entry = float(t["entry_price"])
         sl = float(t["sl_price"])
         tp = float(t["tp_price"])
-        risk = max(float(t["risk_per_unit"] or 1.0), 1.0)
-        be_moved = int(t["be_moved"] or 0)
-        held_hours = (now_ts - float(t["entry_ts"])) / 3600.0
-
-        if side == "LONG":
-            r_mult = (cur - entry) / risk
-            if r_mult >= TRAIL_TRIGGER_R:
-                trail_sl = round(cur - (TRAIL_OFFSET_R * risk), 2)
-                if trail_sl > sl:
-                    sl = trail_sl
-                    be_moved = 2
-            elif r_mult >= BREAKEVEN_TRIGGER_R and be_moved == 0:
-                be_sl = round(entry + SLIPPAGE_USD, 2)
-                if be_sl > sl:
-                    sl = be_sl
-                    be_moved = 1
-        else:
-            r_mult = (entry - cur) / risk
-            if r_mult >= TRAIL_TRIGGER_R:
-                trail_sl = round(cur + (TRAIL_OFFSET_R * risk), 2)
-                if trail_sl < sl:
-                    sl = trail_sl
-                    be_moved = 2
-            elif r_mult >= BREAKEVEN_TRIGGER_R and be_moved == 0:
-                be_sl = round(entry - SLIPPAGE_USD, 2)
-                if be_sl < sl:
-                    sl = be_sl
-                    be_moved = 1
-
-        conn.execute(
-            "UPDATE futures_trades SET sl_price = ?, be_moved = ? WHERE id = ?",
-            (sl, be_moved, t["id"]),
-        )
-
-        exit_price = None
-        reason = None
-
-        if side == "LONG":
-            if cur <= sl:
-                exit_price = cur - SLIPPAGE_USD
-                reason = "TRAIL_STOP_LONG" if be_moved == 2 else ("BE_STOP_LONG" if be_moved == 1 else "SL_HIT_LONG")
-            elif cur >= tp:
-                exit_price = cur - SLIPPAGE_USD
-                reason = "TP_HIT_LONG"
-        else:
-            if cur >= sl:
-                exit_price = cur + SLIPPAGE_USD
-                reason = "TRAIL_STOP_SHORT" if be_moved == 2 else ("BE_STOP_SHORT" if be_moved == 1 else "SL_HIT_SHORT")
-            elif cur <= tp:
-                exit_price = cur + SLIPPAGE_USD
-                reason = "TP_HIT_SHORT"
-
-        if reason is None and held_hours >= MAX_HOLD_HOURS:
-            exit_price = (cur - SLIPPAGE_USD) if side == "LONG" else (cur + SLIPPAGE_USD)
-            reason = "MAX_HOLD_6H"
-
-        if reason is not None and exit_price is not None:
-            pnl_per_unit = (exit_price - entry) if side == "LONG" else (entry - exit_price)
-            total_pnl = pnl_per_unit * int(t["contracts"])
-            win = 1 if pnl_per_unit > 0 else 0
-            mistake_note = record_mistake_on_close(conn, t, total_pnl, win, reason, now_ts)
-            conn.execute(
-                """
-                UPDATE futures_trades
-                SET status = 'CLOSED',
-                    exit_time_ist = ?,
-                    exit_ts = ?,
-                    exit_price = ?,
-                    exit_reason = ?,
-                    mistake_note = ?,
-                    pnl_per_unit = ?,
-                    total_pnl_usd = ?,
-                    win = ?
-                WHERE id = ?
-                """,
-                (
-                    now_ist_str,
-                    now_ts,
-                    round(exit_price, 2),
-                    reason,
-                    mistake_note,
-                    round(pnl_per_unit, 2),
-                    round(total_pnl, 2),
-                    win,
-                    t["id"],
-                ),
-            )
-
-    cb_triggered, cb_reason = check_circuit_breaker(conn, trade_date_ist)
-    still_open = conn.execute("SELECT COUNT(*) FROM futures_trades WHERE status = 'OPEN'").fetchone()[0]
-    chosen_msg = "WAIT_SETUP"
-
-    if still_open == 0 and not cb_triggered and candidates:
-        leaderboard = compute_strategy_leaderboard(conn)
-        rank_map = {item["strategy"]: idx for idx, item in enumerate(leaderboard)}
-
-        # Periodically explore lower-ranked/untested candidates; otherwise prefer highest-ranked valid setup
-        if cycle_num % EXPLORE_EVERY_N_CYCLES == 0:
-            ordered = sorted(candidates, key=lambda c: (-rank_map.get(c["strategy_name"], 99), c["strategy_name"]))
-        else:
-            ordered = sorted(candidates, key=lambda c: (rank_map.get(c["strategy_name"], 99), c["strategy_name"]))
-
-        selected = None
-        skipped_notes = []
-        for cand in ordered:
-            blocked, skip_reason = is_pattern_quarantined(
-                conn, cand["strategy_name"], cand["side"], cand["session_tag"], now_ts
-            )
-            if blocked:
-                skipped_notes.append(skip_reason)
-                continue
-            selected = cand
-            break
-
-        if selected is not None:
-            side = selected["side"]
-            rr = float(selected["rr"])
-            sl_dist = float(selected["sl_dist"])
-            tp_dist = sl_dist * rr
-
-            if side == "LONG":
-                entry_price = round(cur + SLIPPAGE_USD, 2)
-                sl_price = round(entry_price - sl_dist, 2)
-                tp_price = round(entry_price + tp_dist, 2)
-            else:
-                entry_price = round(cur - SLIPPAGE_USD, 2)
-                sl_price = round(entry_price + sl_dist, 2)
-                tp_price = round(entry_price - tp_dist, 2)
-
-            conn.execute(
-                """
-                INSERT INTO futures_trades (
-                    symbol, strategy_name, side, setup_tag, confluences, htf_bias, session_tag, trade_date_ist,
-                    oi_val, vwap_val, atr_val, rr_ratio, contracts, entry_time_ist, entry_ts,
-                    entry_price, initial_sl_price, sl_price, tp_price, risk_per_unit, be_moved,
-                    fib_zone, status
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 'OPEN')
-                """,
-                (
-                    selected["symbol"],
-                    selected["strategy_name"],
-                    side,
-                    selected["setup_tag"],
-                    selected["confluences"],
-                    selected["htf_bias"],
-                    selected["session_tag"],
-                    trade_date_ist,
-                    round(float(selected["oi_val"]), 2),
-                    round(float(selected["vwap_val"]), 2),
-                    round(float(selected["atr_val"]), 2),
-                    rr,
-                    CONTRACTS,
-                    now_ist_str,
-                    now_ts,
-                    entry_price,
-                    sl_price,
-                    sl_price,
-                    tp_price,
-                    round(sl_dist, 2),
-                    selected["fib_zone"],
-                ),
-            )
-            chosen_msg = f"OPEN_{selected['strategy_name']}_{side}"
-        elif skipped_notes:
-            chosen_msg = f"FILTERED_MISTAKE({len(skipped_notes)})"
-
-    conn.commit()
-    cb_suffix = f" | CB={cb_reason}" if cb_triggered else ""
-    return (
-        f"{chosen_msg} | HTF={summary['htf_bias']} | {summary['session_tag']} "
-        f"[{summary['confluences']}]{cb_suffix}"
-    )
-
-
-def write_report(conn: sqlite3.Connection, pack: dict | None, now_ist: datetime):
-    now_str = now_ist.strftime("%Y-%m-%d %H:%M:%S IST")
-    now_ts = now_ist.timestamp()
-    trade_date_ist = now_ist.strftime("%Y-%m-%d")
-    all_df = pd.read_sql_query("SELECT * FROM futures_trades ORDER BY id DESC", conn)
-    closed_df = all_df[all_df["status"] == "CLOSED"].copy()
-    open_df = all_df[all_df["status"] == "OPEN"].copy()
-    cb_triggered, cb_reason = check_circuit_breaker(conn, trade_date_ist)
-    leaderboard = compute_strategy_leaderboard(conn)
-
-    active_blocks = conn.execute(
-        "SELECT pattern_key, loss_count, net_pnl_usd, lesson FROM mistake_patterns WHERE blocked_until_ts > ? ORDER BY blocked_until_ts DESC",
-        (now_ts,),
-    ).fetchall()
-
-    total_trades = len(all_df)
-    closed_count = len(closed_df)
-    open_count = len(open_df)
-
-    win_df = closed_df[closed_df["total_pnl_usd"] > 0]
-    loss_df = closed_df[closed_df["total_pnl_usd"] <= 0]
-
-    win_count = int(len(win_df))
-    loss_count = int(len(loss_df))
-    win_pnl = float(win_df["total_pnl_usd"].sum()) if not win_df.empty else 0.0
-    loss_pnl = float(loss_df["total_pnl_usd"].sum()) if not loss_df.empty else 0.0
-    net_pnl = float(closed_df["total_pnl_usd"].sum()) if not closed_df.empty else 0.0
-    win_rate = (win_count / closed_count * 100.0) if closed_count > 0 else 0.0
-
-    lines = [
-        "=" * 114,
-        f"BTC FUTURES SELF-LEARNING SMC + MISTAKE GUARDRAIL + TOP-5 LEADERBOARD ({CONTRACTS} CONTRACTS) | {now_str}",
-        "=" * 114,
-    ]
-    if pack and pack.get("summary"):
-        s = pack["summary"]
-        lines.append(
-            f"Market 5m/15m : Price=${s['price']:,.2f} | VWAP=${s['vwap_val']:,.2f} | "
-            f"ATR14=${s['atr_val']:.1f} | HTF(15m)={s['htf_bias']} | OI={s['oi_val']:,.0f}"
-        )
-        lines.append(
-            f"Session / Scan: {s['session_tag']} | {s['confluences']} | "
-            f"CB={'PAUSED (' + cb_reason + ')' if cb_triggered else 'ACTIVE'}"
-        )
-
-    lines.extend([
-        "-" * 114,
-        "PNL & TRADE SUMMARY",
-        "-" * 114,
-        f"Total Trades  : {total_trades} (Closed: {closed_count} | Open: {open_count})",
-        f"Win Trades    : {win_count} | Win PnL : +${win_pnl:,.2f}",
-        f"Loss Trades   : {loss_count} | Loss PnL: -${abs(loss_pnl):,.2f}",
-        f"Win Rate      : {win_rate:.2f}%",
-        f"Net PnL       : ${net_pnl:+,.2f}",
-    ])
-
-    lines.append("\n--- TOP 5 STRATEGIES (RANKED BY WIN RATE & PROFITABILITY SCORE) ---")
-    top5_df = pd.DataFrame(leaderboard[:5])
-    lines.append(top5_df.to_string(index=False))
-
-    lines.append("\n--- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---")
-    if not active_blocks:
-        lines.append("No active mistake quarantines right now.")
-    else:
-        blk_df = pd.DataFrame(active_blocks, columns=["pattern_key", "losses", "net_pnl_usd", "lesson"])
-        lines.append(blk_df.to_string(index=False))
-
-    lines.append("\n--- OPEN TRADES (WITH SL & TP) ---")
-    if open_df.empty:
-        lines.append("No open trades.")
-    else:
-        open_view = open_df[
-            ["id", "strategy_name", "side", "rr_ratio", "entry_price", "sl_price", "tp_price", "be_moved", "confluences"]
-        ].rename(columns={"sl_price": "active_sl", "tp_price": "target_tp"})
-        lines.append(open_view.to_string(index=False))
-
-    lines.append("\n--- EVERY TRADE LOG (SL, TP, PNL & MISTAKE LESSON FOR EVERY TRADE) ---")
-    if all_df.empty:
-        lines.append("No trades recorded yet.")
-    else:
-        every_view = all_df[
-            [
-                "id",
-                "status",
-                "strategy_name",
-                "side",
-                "rr_ratio",
-                "entry_price",
-                "initial_sl_price",
-                "sl_price",
-                "tp_price",
-                "exit_price",
-                "exit_reason",
-                "total_pnl_usd",
-                "mistake_note",
-            ]
-        ].rename(
-            columns={
-                "initial_sl_price": "init_sl",
-                "sl_price": "final_sl",
-                "tp_price": "tp",
-                "total_pnl_usd": "pnl_usd",
-            }
-        )
-        lines.append(every_view.to_string(index=False))
-
-    with open(REPORT_PATH, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
-
-
-def main():
-    init_db()
-    start_ts = time.time()
-    cycle = 0
-    while True:
-        now_ist = datetime.now(IST)
-        try:
-            pack = fetch_snapshot(now_ist)
-            conn = sqlite3.connect(DB_PATH)
-            try:
-                status_str = evaluate_cycle(conn, pack, now_ist, cycle + 1)
-                write_report(conn, pack, now_ist)
-                cycle += 1
-                price_str = f"${pack['summary']['price']:,.2f}" if pack and pack.get("summary") else "N/A"
-                print(f"[{now_ist.strftime('%Y-%m-%d %H:%M:%S IST')}] Cycle #{cycle} | Price: {price_str} | {status_str}")
-            finally:
-                conn.close()
-        except Exception as exc:
-            print(f"[{now_ist.strftime('%Y-%m-%d %H:%M:%S IST')}] Warning: {exc}")
-
-        if MAX_RUNTIME_SECONDS > 0 and (time.time() - start_ts) >= MAX_RUNTIME_SECONDS:
-            break
-        time.sleep(POLL_SECONDS)
-
-
-if __name__ == "__main__":
-    main()
+        risk = max(float(t["risk_per_unit"] or
