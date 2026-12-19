@@ -1,8 +1,8 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-19 05:57:30 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-19 15:07:32 IST
 ======================================================================================================================
-Market 5m/15m : Price=$45,752.50 | VWAP=$45,762.19 | ATR14=$103.5 | HTF(15m)=MILD_BULL | OI=743
-Session / Scan: OFFPEAK_ASIA_IST | L:4/S:3|valid:3 | CB=PAUSED (DAILY_LOSS_LIMIT($-2625.00))
+Market 5m/15m : Price=$46,990.00 | VWAP=$47,112.55 | ATR14=$92.9 | HTF(15m)=MILD_BEAR | OI=893
+Session / Scan: EU_SESSION_IST | L:3/S:2|valid:0 | CB=PAUSED (DAILY_LOSS_LIMIT($-2625.00))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
@@ -22,10 +22,7 @@ VWAP_REJECTION_SCALP       3     2       1     66.67  10900.0 10810.00
 HIGH_CONFLUENCE_CORE       9     3       6     33.33    105.0 -2135.00
 
 --- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
-                             pattern_key         scope  losses  net_pnl_usd                                                                             lesson
-    STRAT_SIDE|HIGH_CONFLUENCE_CORE|LONG STRATEGY_SIDE       3      -7715.0 SL_HIT_LONG (HIGH_CONFLUENCE_CORE LONG @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-2625.00
-STRAT_HTF|HIGH_CONFLUENCE_CORE|MILD_BULL  STRATEGY_HTF       3      -7715.0 SL_HIT_LONG (HIGH_CONFLUENCE_CORE LONG @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-2625.00
-      SIDE_SESSION|LONG|OFFPEAK_ASIA_IST  SIDE_SESSION       4      -8320.0 SL_HIT_LONG (HIGH_CONFLUENCE_CORE LONG @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-2625.00
+No active mistake quarantines right now.
 
 --- OPEN TRADES (WITH SL & TP) ---
 No open trades.
