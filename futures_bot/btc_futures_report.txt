@@ -1,12 +1,12 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-19 20:57:00 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-20 05:23:23 IST
 ======================================================================================================================
-Market 5m/15m : Price=$47,332.50 | VWAP=$47,229.90 | ATR14=$68.1 | HTF(15m)=MILD_BULL | OI=1,048
-Session / Scan: US_OVERLAP_IST | L:5/S:1|valid:2 | CB=PAUSED (DAILY_LOSS_LIMIT($-2625.00))
+Market 5m/15m : Price=$47,075.00 | VWAP=$47,067.15 | ATR14=$70.3 | HTF(15m)=MILD_BEAR | OI=836
+Session / Scan: OFFPEAK_ASIA_IST | L:2/S:2|valid:0 | CB=ACTIVE
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
-Total Trades  : 30 (Closed: 30 | Open: 0)
+Total Trades  : 31 (Closed: 30 | Open: 1)
 Win Trades    : 12 | Win PnL : +$67,525.00
 Loss Trades   : 18 | Loss PnL: -$42,920.00
 Win Rate      : 40.00%
@@ -25,10 +25,12 @@ HIGH_CONFLUENCE_CORE       9     3       6     33.33    105.0 -2135.00
 No active mistake quarantines right now.
 
 --- OPEN TRADES (WITH SL & TP) ---
-No open trades.
+ id        strategy_name side  rr_ratio  entry_price  active_sl  target_tp  be_moved                          confluences
+ 31 VWAP_REJECTION_SCALP LONG       2.7      46934.5    46938.5   47568.09         1 BULL_BOS,BULL_FVG,BULL_FLOW,BULL_REJ
 
 --- EVERY TRADE LOG (SL, TP, PNL & MISTAKE LESSON FOR EVERY TRADE) ---
  id status         strategy_name  side  rr_ratio  entry_price  init_sl  final_sl       tp  exit_price     exit_reason  pnl_usd                                                                          mistake_note
+ 31   OPEN  VWAP_REJECTION_SCALP  LONG       2.7      46934.5 46699.84  46938.50 47568.09         NaN             NaN      NaN                                                                                   NaN
  30 CLOSED  HIGH_CONFLUENCE_CORE  LONG       2.8      45737.5 45508.82  45508.82 46377.80     45475.0     SL_HIT_LONG  -2625.0    SL_HIT_LONG (HIGH_CONFLUENCE_CORE LONG @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-2625.00
  29 CLOSED MOMENTUM_CONTINUATION  LONG       2.1      45169.0 44943.17  45173.00 45643.25     45107.0    BE_STOP_LONG   -620.0       BE_STOP_LONG (MOMENTUM_CONTINUATION LONG @ US_OVERLAP_IST, BULLISH) -> $-620.00
  28 CLOSED  VWAP_REJECTION_SCALP  LONG       2.4      44343.5 44121.79  44989.63 44875.60     45165.0     TP_HIT_LONG   8215.0                                                                                   NaN
