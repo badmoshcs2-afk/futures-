@@ -1,8 +1,8 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-21 05:33:41 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-21 15:24:02 IST
 ======================================================================================================================
-Market 5m/15m : Price=$46,441.00 | VWAP=$46,368.18 | ATR14=$117.5 | HTF(15m)=BULLISH | OI=715
-Session / Scan: OFFPEAK_ASIA_IST | L:5/S:2|valid:4 | CB=PAUSED (DAILY_LOSS_LIMIT($-2435.00))
+Market 5m/15m : Price=$45,341.50 | VWAP=$45,680.68 | ATR14=$98.4 | HTF(15m)=MILD_BEAR | OI=908
+Session / Scan: EU_SESSION_IST | L:2/S:4|valid:2 | CB=PAUSED (DAILY_LOSS_LIMIT($-2435.00))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
@@ -22,11 +22,7 @@ Evolved Rule  : Favors SHORT in OFFPEAK_ASIA_IST | min 4 confluences | adapted R
 MOMENTUM_CONTINUATION       5     1       4     20.00  -2440.0 -4140.00
 
 --- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
-                                   pattern_key               scope  losses  net_pnl_usd                                                                           lesson
-EXACT|HIGH_CONFLUENCE_CORE|LONG|US_OVERLAP_IST EXACT_SETUP_SESSION       3      -7525.0 SL_HIT_LONG (HIGH_CONFLUENCE_CORE LONG @ US_OVERLAP_IST, MILD_BULL) -> $-2435.00
-              SIDE_SESSION|LONG|US_OVERLAP_IST        SIDE_SESSION       7     -13630.0 SL_HIT_LONG (HIGH_CONFLUENCE_CORE LONG @ US_OVERLAP_IST, MILD_BULL) -> $-2435.00
-          STRAT_SIDE|HIGH_CONFLUENCE_CORE|LONG       STRATEGY_SIDE       4     -10150.0 SL_HIT_LONG (HIGH_CONFLUENCE_CORE LONG @ US_OVERLAP_IST, MILD_BULL) -> $-2435.00
-      STRAT_HTF|HIGH_CONFLUENCE_CORE|MILD_BULL        STRATEGY_HTF       4     -10150.0 SL_HIT_LONG (HIGH_CONFLUENCE_CORE LONG @ US_OVERLAP_IST, MILD_BULL) -> $-2435.00
+No active mistake quarantines right now.
 
 --- OPEN TRADES (WITH SL & TP) ---
 No open trades.
