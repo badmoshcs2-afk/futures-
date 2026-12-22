@@ -1,8 +1,8 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-22 06:04:59 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-22 12:22:10 IST
 ======================================================================================================================
-Market 5m/15m : Price=$45,043.50 | VWAP=$44,922.96 | ATR14=$74.1 | HTF(15m)=MILD_BULL | OI=890
-Session / Scan: OFFPEAK_ASIA_IST | L:4/S:5|valid:4 | CB=PAUSED (DAILY_LOSS_LIMIT($-1050.00))
+Market 5m/15m : Price=$44,708.50 | VWAP=$45,268.97 | ATR14=$121.4 | HTF(15m)=MILD_BEAR | OI=879
+Session / Scan: OFFPEAK_ASIA_IST | L:1/S:3|valid:0 | CB=PAUSED (DAILY_LOSS_LIMIT($-1050.00))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
@@ -24,9 +24,6 @@ HIGH_CONFLUENCE_CORE      11     4       7     36.36   -900.0 -3453.64
 --- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
                                   pattern_key               scope  losses  net_pnl_usd                                                                           lesson
 EXACT|SMC_POI_PULLBACK|SHORT|OFFPEAK_ASIA_IST EXACT_SETUP_SESSION       2     -10520.0 SL_HIT_SHORT (SMC_POI_PULLBACK SHORT @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-2480.00
-            STRAT_SIDE|SMC_POI_PULLBACK|SHORT       STRATEGY_SIDE       3     -13625.0 SL_HIT_SHORT (SMC_POI_PULLBACK SHORT @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-2480.00
-         STRAT_HTF|SMC_POI_PULLBACK|MILD_BEAR        STRATEGY_HTF       3      -8795.0 SL_HIT_SHORT (SMC_POI_PULLBACK SHORT @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-2480.00
-          SIDE_SESSION|SHORT|OFFPEAK_ASIA_IST        SIDE_SESSION       6     -16580.0 SL_HIT_SHORT (SMC_POI_PULLBACK SHORT @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-2480.00
 
 --- OPEN TRADES (WITH SL & TP) ---
 No open trades.
