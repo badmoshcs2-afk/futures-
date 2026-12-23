@@ -1,8 +1,8 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-23 07:05:01 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-23 16:01:21 IST
 ======================================================================================================================
-Market 5m/15m : Price=$47,255.50 | VWAP=$48,188.27 | ATR14=$176.1 | HTF(15m)=BEARISH | OI=637
-Session / Scan: OFFPEAK_ASIA_IST | L:2/S:3|valid:0 | CB=PAUSED (DAILY_LOSS_LIMIT($-3340.00))
+Market 5m/15m : Price=$47,241.00 | VWAP=$47,277.24 | ATR14=$83.0 | HTF(15m)=MILD_BEAR | OI=839
+Session / Scan: EU_SESSION_IST | L:2/S:5|valid:3 | CB=PAUSED (DAILY_LOSS_LIMIT($-3340.00))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
@@ -22,10 +22,7 @@ HIGH_CONFLUENCE_CORE      11     4       7     36.36   -900.0 -3453.64
    SELF_EVOLVED_META       2     0       2      0.00  -4165.0 -3836.67
 
 --- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
-                                   pattern_key               scope  losses  net_pnl_usd                                                                            lesson
-EXACT|SELF_EVOLVED_META|SHORT|OFFPEAK_ASIA_IST EXACT_SETUP_SESSION       2      -4165.0 SL_HIT_SHORT (SELF_EVOLVED_META SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-3340.00
-           SIDE_SESSION|SHORT|OFFPEAK_ASIA_IST        SIDE_SESSION       7     -19920.0 SL_HIT_SHORT (SELF_EVOLVED_META SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-3340.00
-            STRAT_SIDE|SELF_EVOLVED_META|SHORT       STRATEGY_SIDE       2      -4165.0 SL_HIT_SHORT (SELF_EVOLVED_META SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-3340.00
+No active mistake quarantines right now.
 
 --- OPEN TRADES (WITH SL & TP) ---
 No open trades.
