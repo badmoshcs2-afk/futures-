@@ -1,16 +1,16 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-24 10:29:03 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-24 22:37:14 IST
 ======================================================================================================================
-Market 5m/15m : Price=$47,198.50 | VWAP=$47,132.85 | ATR14=$66.0 | HTF(15m)=MILD_BULL | OI=837
-Session / Scan: OFFPEAK_ASIA_IST | L:5/S:3|valid:2 | CB=ACTIVE
+Market 5m/15m : Price=$49,720.00 | VWAP=$49,170.43 | ATR14=$210.1 | HTF(15m)=MILD_BULL | OI=790
+Session / Scan: US_OVERLAP_IST | L:5/S:2|valid:3 | CB=PAUSED (DAILY_LOSS_LIMIT($-10640.00))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
-Total Trades  : 38 (Closed: 37 | Open: 1)
+Total Trades  : 38 (Closed: 38 | Open: 0)
 Win Trades    : 14 | Win PnL : +$69,900.00
-Loss Trades   : 23 | Loss PnL: -$56,315.00
-Win Rate      : 37.84%
-Net PnL       : $+13,585.00
+Loss Trades   : 24 | Loss PnL: -$67,900.00
+Win Rate      : 36.84%
+Net PnL       : $+2,000.00
 Evolved Rule  : Favors SHORT in OFFPEAK_ASIA_IST | min 4 confluences | adapted R:R 2.2
 
 --- TOP 5 STRATEGIES (RANKED BY WIN RATE & PROFITABILITY SCORE) ---
@@ -22,19 +22,17 @@ VWAP_REJECTION_SCALP       4     2       2     50.00   5760.0  5120.00
 HIGH_CONFLUENCE_CORE      12     4       8     33.33   -900.0 -3840.00
 
 --- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
-                                   pattern_key               scope  losses  net_pnl_usd                                                                         lesson
-EXACT|HIGH_CONFLUENCE_CORE|LONG|US_OVERLAP_IST EXACT_SETUP_SESSION       4      -7525.0 BE_STOP_LONG (HIGH_CONFLUENCE_CORE LONG @ US_OVERLAP_IST, MILD_BULL) -> $+0.00
-              SIDE_SESSION|LONG|US_OVERLAP_IST        SIDE_SESSION       8     -13630.0 BE_STOP_LONG (HIGH_CONFLUENCE_CORE LONG @ US_OVERLAP_IST, MILD_BULL) -> $+0.00
-          STRAT_SIDE|HIGH_CONFLUENCE_CORE|LONG       STRATEGY_SIDE       5     -10150.0 BE_STOP_LONG (HIGH_CONFLUENCE_CORE LONG @ US_OVERLAP_IST, MILD_BULL) -> $+0.00
-      STRAT_HTF|HIGH_CONFLUENCE_CORE|MILD_BULL        STRATEGY_HTF       5     -10150.0 BE_STOP_LONG (HIGH_CONFLUENCE_CORE LONG @ US_OVERLAP_IST, MILD_BULL) -> $+0.00
+                                  pattern_key               scope  losses  net_pnl_usd                                                                            lesson
+EXACT|SMC_POI_PULLBACK|SHORT|OFFPEAK_ASIA_IST EXACT_SETUP_SESSION       3     -22105.0 SL_HIT_SHORT (SMC_POI_PULLBACK SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-11585.00
+            STRAT_SIDE|SMC_POI_PULLBACK|SHORT       STRATEGY_SIDE       4     -25210.0 SL_HIT_SHORT (SMC_POI_PULLBACK SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-11585.00
+          SIDE_SESSION|SHORT|OFFPEAK_ASIA_IST        SIDE_SESSION       8     -31505.0 SL_HIT_SHORT (SMC_POI_PULLBACK SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-11585.00
 
 --- OPEN TRADES (WITH SL & TP) ---
- id    strategy_name  side  rr_ratio  entry_price  active_sl  target_tp  be_moved                                     confluences
- 38 SMC_POI_PULLBACK SHORT       1.9      47100.0   47286.76   46745.15         0 SWEEP_HIGH,BEAR_OB,OTE_PREM,BEAR_REJ,BELOW_VWAP
+No open trades.
 
 --- EVERY TRADE LOG (SL, TP, PNL & MISTAKE LESSON FOR EVERY TRADE) ---
  id status         strategy_name  side  rr_ratio  entry_price  init_sl  final_sl       tp  exit_price      exit_reason  pnl_usd                                                                          mistake_note
- 38   OPEN      SMC_POI_PULLBACK SHORT       1.9      47100.0 47286.76  47286.76 46745.15         NaN              NaN      NaN                                                                                   NaN
+ 38 CLOSED      SMC_POI_PULLBACK SHORT       1.9      47100.0 47286.76  47286.76 46745.15     48258.5     SL_HIT_SHORT -11585.0     SL_HIT_SHORT (SMC_POI_PULLBACK SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-11585.00
  37 CLOSED      SMC_POI_PULLBACK  LONG       1.9      47005.5 46868.09  47009.50 47266.57     47100.0      MAX_HOLD_6H    945.0                                                                                   NaN
  36 CLOSED  HIGH_CONFLUENCE_CORE  LONG       2.6      47001.5 46766.50  47005.50 47612.49     47001.5     BE_STOP_LONG      0.0        BE_STOP_LONG (HIGH_CONFLUENCE_CORE LONG @ US_OVERLAP_IST, MILD_BULL) -> $+0.00
  35 CLOSED     SELF_EVOLVED_META SHORT       2.2      46627.5 46860.65  46860.65 46114.58     46961.5     SL_HIT_SHORT  -3340.0     SL_HIT_SHORT (SELF_EVOLVED_META SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-3340.00
