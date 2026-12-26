@@ -1,36 +1,42 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-26 03:32:15 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-26 10:11:46 IST
 ======================================================================================================================
-Market 5m/15m : Price=$49,874.50 | VWAP=$49,525.78 | ATR14=$120.4 | HTF(15m)=MILD_BULL | OI=895
-Session / Scan: OFFPEAK_ASIA_IST | L:4/S:2|valid:3 | CB=ACTIVE
+Market 5m/15m : Price=$48,923.00 | VWAP=$49,334.94 | ATR14=$125.7 | HTF(15m)=MILD_BEAR | OI=751
+Session / Scan: OFFPEAK_ASIA_IST | L:4/S:4|valid:2 | CB=PAUSED (DAILY_LOSS_LIMIT($-3650.00))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
-Total Trades  : 45 (Closed: 44 | Open: 1)
+Total Trades  : 46 (Closed: 46 | Open: 0)
 Win Trades    : 17 | Win PnL : +$81,875.00
-Loss Trades   : 27 | Loss PnL: -$76,770.00
-Win Rate      : 38.64%
-Net PnL       : $+5,105.00
+Loss Trades   : 29 | Loss PnL: -$82,935.00
+Win Rate      : 36.96%
+Net PnL       : $-1,060.00
 Evolved Rule  : Favors LONG in OFFPEAK_ASIA_IST | min 4 confluences | adapted R:R 2.1
 
 --- TOP 5 STRATEGIES (RANKED BY WIN RATE & PROFITABILITY SCORE) ---
              strategy  trades  wins  losses  win_rate  net_pnl    score
-  BREAKOUT_FLOW_TREND       6     4       2     66.67  21855.0 21415.00
+  BREAKOUT_FLOW_TREND       7     4       3     57.14  18210.0 17305.71
  VWAP_REJECTION_SCALP       5     2       3     40.00   2535.0  1425.00
    SMC_SWEEP_REVERSAL       1     0       1      0.00    -65.0  -551.67
 MOMENTUM_CONTINUATION       7     2       5     28.57    210.0 -1737.14
     SELF_EVOLVED_META       2     0       2      0.00  -4165.0 -3836.67
 
 --- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
-No active mistake quarantines right now.
+                                      pattern_key               scope  losses  net_pnl_usd                                                                               lesson
+EXACT|HIGH_CONFLUENCE_CORE|SHORT|OFFPEAK_ASIA_IST EXACT_SETUP_SESSION       4      -8085.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-2520.00
+              STRAT_SIDE|BREAKOUT_FLOW_TREND|LONG       STRATEGY_SIDE       2      -3905.0    SL_HIT_LONG (BREAKOUT_FLOW_TREND LONG @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-3645.00
+               SIDE_SESSION|LONG|OFFPEAK_ASIA_IST        SIDE_SESSION       6     -14505.0    SL_HIT_LONG (BREAKOUT_FLOW_TREND LONG @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-3645.00
+         STRAT_HTF|HIGH_CONFLUENCE_CORE|MILD_BULL        STRATEGY_HTF       7     -15775.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-2520.00
+              SIDE_SESSION|SHORT|OFFPEAK_ASIA_IST        SIDE_SESSION      10     -37130.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-2520.00
+            STRAT_SIDE|HIGH_CONFLUENCE_CORE|SHORT       STRATEGY_SIDE       5     -15935.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-2520.00
 
 --- OPEN TRADES (WITH SL & TP) ---
- id        strategy_name  side  rr_ratio  entry_price  active_sl  target_tp  be_moved                           confluences
- 45 HIGH_CONFLUENCE_CORE SHORT       2.2      49710.0   49958.56   49163.17         0 BEAR_CHOCH,BEAR_OB,OTE_PREM,BEAR_FLOW
+No open trades.
 
 --- EVERY TRADE LOG (SL, TP, PNL & MISTAKE LESSON FOR EVERY TRADE) ---
  id status         strategy_name  side  rr_ratio  entry_price  init_sl  final_sl       tp  exit_price      exit_reason  pnl_usd                                                                          mistake_note
- 45   OPEN  HIGH_CONFLUENCE_CORE SHORT       2.2      49710.0 49958.56  49958.56 49163.17         NaN              NaN      NaN                                                                                   NaN
+ 46 CLOSED   BREAKOUT_FLOW_TREND  LONG       2.7      49962.0 49712.20  49712.20 50636.46     49597.5      SL_HIT_LONG  -3645.0     SL_HIT_LONG (BREAKOUT_FLOW_TREND LONG @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-3645.00
+ 45 CLOSED  HIGH_CONFLUENCE_CORE SHORT       2.2      49710.0 49958.56  49958.56 49163.17     49962.0     SL_HIT_SHORT  -2520.0  SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-2520.00
  44 CLOSED  HIGH_CONFLUENCE_CORE  LONG       2.6      49458.5 49222.83  49738.46 50071.25     49710.0  TRAIL_STOP_LONG   2515.0                                                                                   NaN
  43 CLOSED  VWAP_REJECTION_SCALP  LONG       2.0      49751.5 49577.15  49577.15 50100.20     49429.0      SL_HIT_LONG  -3225.0      SL_HIT_LONG (VWAP_REJECTION_SCALP LONG @ EU_SESSION_IST, MILD_BULL) -> $-3225.00
  42 CLOSED  HIGH_CONFLUENCE_CORE SHORT       2.2      49067.5 49312.85  49312.85 48527.74     49378.0     SL_HIT_SHORT  -3105.0  SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-3105.00
