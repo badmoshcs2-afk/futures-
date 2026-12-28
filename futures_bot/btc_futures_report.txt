@@ -1,39 +1,43 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-28 10:00:17 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-28 16:09:47 IST
 ======================================================================================================================
-Market 5m/15m : Price=$48,348.00 | VWAP=$48,670.62 | ATR14=$99.9 | HTF(15m)=MILD_BEAR | OI=824
-Session / Scan: OFFPEAK_ASIA_IST | L:3/S:5|valid:3 | CB=ACTIVE
+Market 5m/15m : Price=$48,169.50 | VWAP=$48,094.71 | ATR14=$79.8 | HTF(15m)=MILD_BEAR | OI=913
+Session / Scan: EU_SESSION_IST | L:2/S:5|valid:2 | CB=PAUSED (CONSEC_LOSS_PAUSE(3))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
-Total Trades  : 51 (Closed: 50 | Open: 1)
-Win Trades    : 19 | Win PnL : +$95,990.00
-Loss Trades   : 31 | Loss PnL: -$89,650.00
-Win Rate      : 38.00%
-Net PnL       : $+6,340.00
-Evolved Rule  : Favors LONG in OFFPEAK_ASIA_IST | min 4 confluences | adapted R:R 2.1
+Total Trades  : 54 (Closed: 54 | Open: 0)
+Win Trades    : 20 | Win PnL : +$102,015.00
+Loss Trades   : 34 | Loss PnL: -$98,900.00
+Win Rate      : 37.04%
+Net PnL       : $+3,115.00
+Evolved Rule  : Favors SHORT in OFFPEAK_ASIA_IST | min 4 confluences | adapted R:R 2.1
 
 --- TOP 5 STRATEGIES (RANKED BY WIN RATE & PROFITABILITY SCORE) ---
              strategy  trades  wins  losses  win_rate  net_pnl    score
-  BREAKOUT_FLOW_TREND       7     4       3     57.14  18210.0 17305.71
-MOMENTUM_CONTINUATION       8     3       5     37.50   5060.0  3220.00
- VWAP_REJECTION_SCALP       5     2       3     40.00   2535.0  1425.00
+  BREAKOUT_FLOW_TREND       8     5       3     62.50  24235.0 23395.00
+MOMENTUM_CONTINUATION       9     3       6     33.33   1970.0  -270.00
    SMC_SWEEP_REVERSAL       1     0       1      0.00    -65.0  -551.67
+ VWAP_REJECTION_SCALP       6     2       4     33.33   -340.0 -1880.00
     SELF_EVOLVED_META       2     0       2      0.00  -4165.0 -3836.67
 
 --- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
                                      pattern_key               scope  losses  net_pnl_usd                                                                             lesson
+            STRAT_HTF|SMC_POI_PULLBACK|MILD_BEAR        STRATEGY_HTF       4     -12080.0       SL_HIT_LONG (SMC_POI_PULLBACK LONG @ EU_SESSION_IST, MILD_BEAR) -> $-3285.00
+                STRAT_SIDE|SMC_POI_PULLBACK|LONG       STRATEGY_SIDE       2      -6495.0       SL_HIT_LONG (SMC_POI_PULLBACK LONG @ EU_SESSION_IST, MILD_BEAR) -> $-3285.00
+          STRAT_SIDE|MOMENTUM_CONTINUATION|SHORT       STRATEGY_SIDE       3      -8295.0  SL_HIT_SHORT (MOMENTUM_CONTINUATION SHORT @ EU_SESSION_IST, BEARISH) -> $-3090.00
+         STRAT_HTF|MOMENTUM_CONTINUATION|BEARISH        STRATEGY_HTF       3      -8295.0  SL_HIT_SHORT (MOMENTUM_CONTINUATION SHORT @ EU_SESSION_IST, BEARISH) -> $-3090.00
 EXACT|HIGH_CONFLUENCE_CORE|LONG|OFFPEAK_ASIA_IST EXACT_SETUP_SESSION       2      -6270.0 SL_HIT_LONG (HIGH_CONFLUENCE_CORE LONG @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-3645.00
-            STRAT_SIDE|HIGH_CONFLUENCE_CORE|LONG       STRATEGY_SIDE       7     -16865.0 SL_HIT_LONG (HIGH_CONFLUENCE_CORE LONG @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-3645.00
-              SIDE_SESSION|LONG|OFFPEAK_ASIA_IST        SIDE_SESSION       7     -18150.0 SL_HIT_LONG (HIGH_CONFLUENCE_CORE LONG @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-3645.00
 
 --- OPEN TRADES (WITH SL & TP) ---
- id       strategy_name  side  rr_ratio  entry_price  active_sl  target_tp  be_moved                                     confluences
- 51 BREAKOUT_FLOW_TREND SHORT       2.4      48331.0   48572.67    47751.0         0 BEAR_BOS,BEAR_FVG,BEAR_FLOW,BELOW_VWAP,HTF_BEAR
+No open trades.
 
 --- EVERY TRADE LOG (SL, TP, PNL & MISTAKE LESSON FOR EVERY TRADE) ---
  id status         strategy_name  side  rr_ratio  entry_price  init_sl  final_sl       tp  exit_price      exit_reason  pnl_usd                                                                          mistake_note
- 51   OPEN   BREAKOUT_FLOW_TREND SHORT       2.4      48331.0 48572.67  48572.67 47751.00         NaN              NaN      NaN                                                                                   NaN
+ 54 CLOSED  VWAP_REJECTION_SCALP SHORT       2.0      47705.0 47943.54  47943.54 47227.93     47992.5     SL_HIT_SHORT  -2875.0      SL_HIT_SHORT (VWAP_REJECTION_SCALP SHORT @ EU_SESSION_IST, BEARISH) -> $-2875.00
+ 53 CLOSED      SMC_POI_PULLBACK  LONG       1.9      48033.5 47793.34  47793.34 48489.80     47705.0      SL_HIT_LONG  -3285.0          SL_HIT_LONG (SMC_POI_PULLBACK LONG @ EU_SESSION_IST, MILD_BEAR) -> $-3285.00
+ 52 CLOSED MOMENTUM_CONTINUATION SHORT       2.3      47724.5 47963.13  47963.13 47175.65     48033.5     SL_HIT_SHORT  -3090.0     SL_HIT_SHORT (MOMENTUM_CONTINUATION SHORT @ EU_SESSION_IST, BEARISH) -> $-3090.00
+ 51 CLOSED   BREAKOUT_FLOW_TREND SHORT       2.4      48331.0 48572.67  47919.83 47751.00     47728.5     TP_HIT_SHORT   6025.0                                                                                   NaN
  50 CLOSED MOMENTUM_CONTINUATION SHORT       1.7      48820.0 49064.11  48528.29 48405.01     48335.0     TP_HIT_SHORT   4850.0                                                                                   NaN
  49 CLOSED  HIGH_CONFLUENCE_CORE  LONG       2.8      49184.5 48938.59  48938.59 49873.06     48820.0      SL_HIT_LONG  -3645.0    SL_HIT_LONG (HIGH_CONFLUENCE_CORE LONG @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-3645.00
  48 CLOSED  HIGH_CONFLUENCE_CORE SHORT       2.6      50094.0 50344.48  49365.88 49442.75     49167.5     TP_HIT_SHORT   9265.0                                                                                   NaN
