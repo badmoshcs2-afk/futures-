@@ -1,8 +1,8 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-30 11:38:28 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-30 23:02:18 IST
 ======================================================================================================================
-Market 5m/15m : Price=$48,760.00 | VWAP=$48,249.81 | ATR14=$137.6 | HTF(15m)=BULLISH | OI=896
-Session / Scan: OFFPEAK_ASIA_IST | L:4/S:4|valid:0 | CB=PAUSED (DAILY_LOSS_LIMIT($-2435.00))
+Market 5m/15m : Price=$48,678.00 | VWAP=$48,846.40 | ATR14=$116.6 | HTF(15m)=MILD_BEAR | OI=1,022
+Session / Scan: US_OVERLAP_IST | L:3/S:5|valid:3 | CB=PAUSED (DAILY_LOSS_LIMIT($-2435.00))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
@@ -22,11 +22,7 @@ MOMENTUM_CONTINUATION       9     3       6     33.33   1970.0  -270.00
     SELF_EVOLVED_META       3     0       3      0.00  -6985.0 -8575.00
 
 --- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
-                                    pattern_key               scope  losses  net_pnl_usd                                                                             lesson
-EXACT|HIGH_CONFLUENCE_CORE|SHORT|US_OVERLAP_IST EXACT_SETUP_SESSION       2     -10285.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2435.00
-              SIDE_SESSION|SHORT|US_OVERLAP_IST        SIDE_SESSION       5     -16880.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2435.00
-          STRAT_SIDE|HIGH_CONFLUENCE_CORE|SHORT       STRATEGY_SIDE       6     -18370.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2435.00
-       STRAT_HTF|HIGH_CONFLUENCE_CORE|MILD_BEAR        STRATEGY_HTF       3      -7920.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2435.00
+No active mistake quarantines right now.
 
 --- OPEN TRADES (WITH SL & TP) ---
 No open trades.
