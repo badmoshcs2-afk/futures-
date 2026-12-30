@@ -1,8 +1,8 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-30 04:10:23 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-30 11:38:28 IST
 ======================================================================================================================
-Market 5m/15m : Price=$48,029.00 | VWAP=$47,947.26 | ATR14=$74.3 | HTF(15m)=MILD_BULL | OI=993
-Session / Scan: OFFPEAK_ASIA_IST | L:6/S:2|valid:4 | CB=PAUSED (DAILY_LOSS_LIMIT($-2435.00))
+Market 5m/15m : Price=$48,760.00 | VWAP=$48,249.81 | ATR14=$137.6 | HTF(15m)=BULLISH | OI=896
+Session / Scan: OFFPEAK_ASIA_IST | L:4/S:4|valid:0 | CB=PAUSED (DAILY_LOSS_LIMIT($-2435.00))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
