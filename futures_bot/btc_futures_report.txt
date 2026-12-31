@@ -1,16 +1,16 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-30 23:02:18 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-31 07:32:42 IST
 ======================================================================================================================
-Market 5m/15m : Price=$48,678.00 | VWAP=$48,846.40 | ATR14=$116.6 | HTF(15m)=MILD_BEAR | OI=1,022
-Session / Scan: US_OVERLAP_IST | L:3/S:5|valid:3 | CB=PAUSED (DAILY_LOSS_LIMIT($-2435.00))
+Market 5m/15m : Price=$50,715.50 | VWAP=$50,478.91 | ATR14=$230.7 | HTF(15m)=MILD_BULL | OI=624
+Session / Scan: OFFPEAK_ASIA_IST | L:4/S:3|valid:2 | CB=PAUSED (DAILY_LOSS_LIMIT($-2980.00))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
-Total Trades  : 56 (Closed: 56 | Open: 0)
+Total Trades  : 57 (Closed: 57 | Open: 0)
 Win Trades    : 20 | Win PnL : +$102,015.00
-Loss Trades   : 36 | Loss PnL: -$104,155.00
-Win Rate      : 35.71%
-Net PnL       : $-2,140.00
+Loss Trades   : 37 | Loss PnL: -$107,135.00
+Win Rate      : 35.09%
+Net PnL       : $-5,120.00
 Evolved Rule  : Favors SHORT in OFFPEAK_ASIA_IST | min 4 confluences | adapted R:R 2.1
 
 --- TOP 5 STRATEGIES (RANKED BY WIN RATE & PROFITABILITY SCORE) ---
@@ -18,17 +18,20 @@ Evolved Rule  : Favors SHORT in OFFPEAK_ASIA_IST | min 4 confluences | adapted R
   BREAKOUT_FLOW_TREND       8     5       3     62.50  24235.0 23395.00
 MOMENTUM_CONTINUATION       9     3       6     33.33   1970.0  -270.00
    SMC_SWEEP_REVERSAL       1     0       1      0.00    -65.0  -551.67
- VWAP_REJECTION_SCALP       6     2       4     33.33   -340.0 -1880.00
+ VWAP_REJECTION_SCALP       7     2       5     28.57  -3320.0 -5267.14
     SELF_EVOLVED_META       3     0       3      0.00  -6985.0 -8575.00
 
 --- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
-No active mistake quarantines right now.
+                          pattern_key         scope  losses  net_pnl_usd                                                                               lesson
+  SIDE_SESSION|SHORT|OFFPEAK_ASIA_IST  SIDE_SESSION      12     -42930.0 SL_HIT_SHORT (VWAP_REJECTION_SCALP SHORT @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-2980.00
+STRAT_SIDE|VWAP_REJECTION_SCALP|SHORT STRATEGY_SIDE       2      -5855.0 SL_HIT_SHORT (VWAP_REJECTION_SCALP SHORT @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-2980.00
 
 --- OPEN TRADES (WITH SL & TP) ---
 No open trades.
 
 --- EVERY TRADE LOG (SL, TP, PNL & MISTAKE LESSON FOR EVERY TRADE) ---
  id status         strategy_name  side  rr_ratio  entry_price  init_sl  final_sl       tp  exit_price      exit_reason  pnl_usd                                                                          mistake_note
+ 57 CLOSED  VWAP_REJECTION_SCALP SHORT       1.6      48230.5 48471.66  48471.66 47844.64     48528.5     SL_HIT_SHORT  -2980.0  SL_HIT_SHORT (VWAP_REJECTION_SCALP SHORT @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-2980.00
  56 CLOSED  HIGH_CONFLUENCE_CORE SHORT       2.6      47862.0 48101.32  48101.32 47239.77     48105.5     SL_HIT_SHORT  -2435.0    SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2435.00
  55 CLOSED     SELF_EVOLVED_META SHORT       2.1      48581.0 48811.65  48811.65 48096.64     48863.0     SL_HIT_SHORT  -2820.0     SL_HIT_SHORT (SELF_EVOLVED_META SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-2820.00
  54 CLOSED  VWAP_REJECTION_SCALP SHORT       2.0      47705.0 47943.54  47943.54 47227.93     47992.5     SL_HIT_SHORT  -2875.0      SL_HIT_SHORT (VWAP_REJECTION_SCALP SHORT @ EU_SESSION_IST, BEARISH) -> $-2875.00
