@@ -1,16 +1,16 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2026-12-31 16:13:44 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2027-01-01 04:09:06 IST
 ======================================================================================================================
-Market 5m/15m : Price=$50,972.00 | VWAP=$50,979.73 | ATR14=$111.9 | HTF(15m)=MILD_BEAR | OI=747
-Session / Scan: EU_SESSION_IST | L:4/S:5|valid:3 | CB=PAUSED (DAILY_LOSS_LIMIT($-2980.00))
+Market 5m/15m : Price=$49,567.50 | VWAP=$49,318.76 | ATR14=$79.5 | HTF(15m)=MILD_BULL | OI=984
+Session / Scan: OFFPEAK_ASIA_IST | L:3/S:3|valid:1 | CB=PAUSED (DAILY_LOSS_LIMIT($-2280.00))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
-Total Trades  : 57 (Closed: 57 | Open: 0)
+Total Trades  : 58 (Closed: 58 | Open: 0)
 Win Trades    : 20 | Win PnL : +$102,015.00
-Loss Trades   : 37 | Loss PnL: -$107,135.00
-Win Rate      : 35.09%
-Net PnL       : $-5,120.00
+Loss Trades   : 38 | Loss PnL: -$109,415.00
+Win Rate      : 34.48%
+Net PnL       : $-7,400.00
 Evolved Rule  : Favors SHORT in OFFPEAK_ASIA_IST | min 4 confluences | adapted R:R 2.1
 
 --- TOP 5 STRATEGIES (RANKED BY WIN RATE & PROFITABILITY SCORE) ---
@@ -22,13 +22,18 @@ MOMENTUM_CONTINUATION       9     3       6     33.33   1970.0  -270.00
     SELF_EVOLVED_META       3     0       3      0.00  -6985.0 -8575.00
 
 --- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
-No active mistake quarantines right now.
+                                    pattern_key               scope  losses  net_pnl_usd                                                                             lesson
+EXACT|HIGH_CONFLUENCE_CORE|SHORT|US_OVERLAP_IST EXACT_SETUP_SESSION       3     -12565.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2280.00
+              SIDE_SESSION|SHORT|US_OVERLAP_IST        SIDE_SESSION       6     -19160.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2280.00
+          STRAT_SIDE|HIGH_CONFLUENCE_CORE|SHORT       STRATEGY_SIDE       7     -20650.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2280.00
+       STRAT_HTF|HIGH_CONFLUENCE_CORE|MILD_BEAR        STRATEGY_HTF       4     -10200.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2280.00
 
 --- OPEN TRADES (WITH SL & TP) ---
 No open trades.
 
 --- EVERY TRADE LOG (SL, TP, PNL & MISTAKE LESSON FOR EVERY TRADE) ---
  id status         strategy_name  side  rr_ratio  entry_price  init_sl  final_sl       tp  exit_price      exit_reason  pnl_usd                                                                          mistake_note
+ 58 CLOSED  HIGH_CONFLUENCE_CORE SHORT       2.6      49111.0 49310.97  49310.97 48591.08     49339.0     SL_HIT_SHORT  -2280.0    SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2280.00
  57 CLOSED  VWAP_REJECTION_SCALP SHORT       1.6      48230.5 48471.66  48471.66 47844.64     48528.5     SL_HIT_SHORT  -2980.0  SL_HIT_SHORT (VWAP_REJECTION_SCALP SHORT @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-2980.00
  56 CLOSED  HIGH_CONFLUENCE_CORE SHORT       2.6      47862.0 48101.32  48101.32 47239.77     48105.5     SL_HIT_SHORT  -2435.0    SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2435.00
  55 CLOSED     SELF_EVOLVED_META SHORT       2.1      48581.0 48811.65  48811.65 48096.64     48863.0     SL_HIT_SHORT  -2820.0     SL_HIT_SHORT (SELF_EVOLVED_META SHORT @ OFFPEAK_ASIA_IST, MILD_BULL) -> $-2820.00
