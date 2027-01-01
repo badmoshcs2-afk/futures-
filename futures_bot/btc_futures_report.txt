@@ -1,8 +1,8 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2027-01-01 04:09:06 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2027-01-01 11:39:26 IST
 ======================================================================================================================
-Market 5m/15m : Price=$49,567.50 | VWAP=$49,318.76 | ATR14=$79.5 | HTF(15m)=MILD_BULL | OI=984
-Session / Scan: OFFPEAK_ASIA_IST | L:3/S:3|valid:1 | CB=PAUSED (DAILY_LOSS_LIMIT($-2280.00))
+Market 5m/15m : Price=$49,168.00 | VWAP=$49,213.08 | ATR14=$47.4 | HTF(15m)=MILD_BEAR | OI=1,026
+Session / Scan: OFFPEAK_ASIA_IST | L:3/S:5|valid:5 | CB=PAUSED (DAILY_LOSS_LIMIT($-2280.00))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
@@ -24,9 +24,6 @@ MOMENTUM_CONTINUATION       9     3       6     33.33   1970.0  -270.00
 --- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
                                     pattern_key               scope  losses  net_pnl_usd                                                                             lesson
 EXACT|HIGH_CONFLUENCE_CORE|SHORT|US_OVERLAP_IST EXACT_SETUP_SESSION       3     -12565.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2280.00
-              SIDE_SESSION|SHORT|US_OVERLAP_IST        SIDE_SESSION       6     -19160.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2280.00
-          STRAT_SIDE|HIGH_CONFLUENCE_CORE|SHORT       STRATEGY_SIDE       7     -20650.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2280.00
-       STRAT_HTF|HIGH_CONFLUENCE_CORE|MILD_BEAR        STRATEGY_HTF       4     -10200.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2280.00
 
 --- OPEN TRADES (WITH SL & TP) ---
 No open trades.
