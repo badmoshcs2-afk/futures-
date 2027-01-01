@@ -1,8 +1,8 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2027-01-01 11:39:26 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2027-01-01 23:51:00 IST
 ======================================================================================================================
-Market 5m/15m : Price=$49,168.00 | VWAP=$49,213.08 | ATR14=$47.4 | HTF(15m)=MILD_BEAR | OI=1,026
-Session / Scan: OFFPEAK_ASIA_IST | L:3/S:5|valid:5 | CB=PAUSED (DAILY_LOSS_LIMIT($-2280.00))
+Market 5m/15m : Price=$49,000.00 | VWAP=$49,037.90 | ATR14=$72.9 | HTF(15m)=BEARISH | OI=1,091
+Session / Scan: US_OVERLAP_IST | L:1/S:5|valid:2 | CB=PAUSED (DAILY_LOSS_LIMIT($-2280.00))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
@@ -22,8 +22,7 @@ MOMENTUM_CONTINUATION       9     3       6     33.33   1970.0  -270.00
     SELF_EVOLVED_META       3     0       3      0.00  -6985.0 -8575.00
 
 --- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
-                                    pattern_key               scope  losses  net_pnl_usd                                                                             lesson
-EXACT|HIGH_CONFLUENCE_CORE|SHORT|US_OVERLAP_IST EXACT_SETUP_SESSION       3     -12565.0 SL_HIT_SHORT (HIGH_CONFLUENCE_CORE SHORT @ US_OVERLAP_IST, MILD_BEAR) -> $-2280.00
+No active mistake quarantines right now.
 
 --- OPEN TRADES (WITH SL & TP) ---
 No open trades.
