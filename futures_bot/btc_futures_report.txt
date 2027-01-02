@@ -1,8 +1,8 @@
 ======================================================================================================================
-BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2027-01-02 07:59:13 IST
+BTC FUTURES SELF-LEARNING + MISTAKE GUARDRAIL + ADAPTIVE STRATEGY ENGINE (10 CONTRACTS) | 2027-01-02 16:05:56 IST
 ======================================================================================================================
-Market 5m/15m : Price=$47,195.00 | VWAP=$47,137.90 | ATR14=$128.4 | HTF(15m)=MILD_BEAR | OI=815
-Session / Scan: OFFPEAK_ASIA_IST | L:2/S:6|valid:3 | CB=PAUSED (DAILY_LOSS_LIMIT($-4685.00))
+Market 5m/15m : Price=$47,108.50 | VWAP=$46,958.50 | ATR14=$91.2 | HTF(15m)=MILD_BULL | OI=1,010
+Session / Scan: EU_SESSION_IST | L:4/S:4|valid:2 | CB=PAUSED (DAILY_LOSS_LIMIT($-4685.00))
 ----------------------------------------------------------------------------------------------------------------------
 PNL & TRADE SUMMARY
 ----------------------------------------------------------------------------------------------------------------------
@@ -22,11 +22,7 @@ MOMENTUM_CONTINUATION       9     3       6     33.33   1970.0  -270.00
     SELF_EVOLVED_META       3     0       3      0.00  -6985.0 -8575.00
 
 --- QUARANTINED / LEARNED MISTAKE PATTERNS (AVOIDED ON NEXT TRADES) ---
-                                 pattern_key               scope  losses  net_pnl_usd                                                                         lesson
-EXACT|SMC_POI_PULLBACK|LONG|OFFPEAK_ASIA_IST EXACT_SETUP_SESSION       2      -7895.0 SL_HIT_LONG (SMC_POI_PULLBACK LONG @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-4685.00
-        STRAT_HTF|SMC_POI_PULLBACK|MILD_BEAR        STRATEGY_HTF       5     -16765.0 SL_HIT_LONG (SMC_POI_PULLBACK LONG @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-4685.00
-          SIDE_SESSION|LONG|OFFPEAK_ASIA_IST        SIDE_SESSION       8     -22835.0 SL_HIT_LONG (SMC_POI_PULLBACK LONG @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-4685.00
-            STRAT_SIDE|SMC_POI_PULLBACK|LONG       STRATEGY_SIDE       3     -11180.0 SL_HIT_LONG (SMC_POI_PULLBACK LONG @ OFFPEAK_ASIA_IST, MILD_BEAR) -> $-4685.00
+No active mistake quarantines right now.
 
 --- OPEN TRADES (WITH SL & TP) ---
 No open trades.
